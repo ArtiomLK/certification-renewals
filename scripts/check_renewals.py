@@ -73,19 +73,45 @@ def run_gh(*args, parse_json=False):
 
 
 def get_existing_issues():
-    """Get all open issues in the repo with titles starting with 'Renew '."""
-    issues = run_gh(
-        "issue", "list",
-        "--repo", REPO,
-        "--state", "all",
-        "--search", f"in:title {ISSUE_TITLE_PREFIX}",
-        "--limit", "200",
-        "--json", "number,title,state",
-        parse_json=True,
-    )
-    return issues or []
+    """Get all issues in the repo with titles starting with 'Renew ', across all pages."""
+    all_issues = []
+    per_page = 100
+    page = 1
 
+    while True:
+        page_items = run_gh(
+            "api", f"/repos/{REPO}/issues",
+            "--method", "GET",
+            "-f", "state=all",
+            "-f", f"per_page={per_page}",
+            "-f", f"page={page}",
+            parse_json=True,
+        )
+        if not page_items:
+            break
+        all_issues.extend(page_items)
+        if len(page_items) < per_page:
+            break
+        page += 1
 
+    # Filter to certification renewal issues (titles starting with ISSUE_TITLE_PREFIX)
+    # and exclude pull requests (GitHub returns PRs in the /issues API).
+    filtered = []
+    for item in all_issues:
+        title = item.get("title", "")
+        if not title.startswith(ISSUE_TITLE_PREFIX):
+            continue
+        if "pull_request" in item:
+            continue
+        filtered.append(
+            {
+                "number": item.get("number"),
+                "title": title,
+                "state": item.get("state"),
+            }
+        )
+
+    return filtered
 def get_milestones():
     """Get all milestones in the repo."""
     all_milestones = []
