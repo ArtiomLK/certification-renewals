@@ -23,5 +23,5 @@ Complete the renewal assessment before the expiration date.
 
 ## References
 
-- [Microsoft Learn Transcript](https://learn.microsoft.com/en-us/users/artiomlk/transcript/d56nuoqw39ewz1v)
-- [Certification Dashboard](https://learn.microsoft.com/en-us/users/artiomlk/credentials)
+- [Microsoft Learn Transcript]({transcript_url})
+- [Certification Renewal Portal](https://learn.microsoft.com/en-us/credentials/certifications/renew-your-microsoft-certification)

@@ -6,7 +6,7 @@ Automated tracking of Microsoft certification renewals using GitHub Issues, Mile
 
 A GitHub Actions workflow runs daily (midnight UTC) to:
 
-1. **Fetch** the public [Microsoft Learn transcript](https://learn.microsoft.com/en-us/users/artiomlk/transcript/d56nuoqw39ewz1v) via API
+1. **Fetch** the public Microsoft Learn transcript via API (configured via `TRANSCRIPT_URL` variable)
 2. **Create issues** for each active certification with an expiration date
    - Title format: `Renew Mon-YYYY: <Certification Name>`
 3. **Group issues** under milestones by expiration year (e.g., `Certification Renewals 2026`)
@@ -29,10 +29,10 @@ A GitHub Actions workflow runs daily (midnight UTC) to:
 
 ### Repository Variables
 
-| Variable         | Description                        | Default                                                                     |
-| ---------------- | ---------------------------------- | --------------------------------------------------------------------------- |
-| `TRANSCRIPT_URL` | Microsoft Learn transcript API URL | `https://learn.microsoft.com/api/profiles/transcript/share/d56nuoqw39ewz1v` |
-| `PYTHON_VERSION` | Python version for the workflow    | `3.12`                                                                      |
+| Variable         | Description                        | Required |
+| ---------------- | ---------------------------------- | -------- |
+| `TRANSCRIPT_URL` | Microsoft Learn transcript API URL | **Yes**  |
+| `PYTHON_VERSION` | Python version for the workflow    | No (default: `3.12`) |
 
 ### Local Development
 

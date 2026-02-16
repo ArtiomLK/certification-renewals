@@ -16,11 +16,8 @@ from pathlib import Path
 
 import requests
 
-TRANSCRIPT_URL = os.environ.get(
-    "TRANSCRIPT_URL",
-    "https://learn.microsoft.com/api/profiles/transcript/share/d56nuoqw39ewz1v",
-)
-REPO = os.environ.get("GITHUB_REPOSITORY", "ArtiomLK/certification-renewals")
+TRANSCRIPT_URL = os.environ.get("TRANSCRIPT_URL", "")
+REPO = os.environ.get("GITHUB_REPOSITORY", "")
 CERT_PREFIX = "Microsoft Certified: "
 ISSUE_TITLE_PREFIX = "Renew "
 MILESTONE_PREFIX = "Certification Renewals "
@@ -131,7 +128,7 @@ def ensure_milestone(milestone_name, milestones_cache):
     return None
 
 
-def render_issue_body(cert):
+def render_issue_body(cert, transcript_username):
     """Render the issue body from the template."""
     template_path = REPO_ROOT / "issue.md"
     if not template_path.exists():
@@ -145,13 +142,20 @@ def render_issue_body(cert):
     body = body.replace("{cert_number}", cert.get("certificationNumber", "N/A"))
     body = body.replace("{date_earned}", earned.strftime("%b %d, %Y"))
     body = body.replace("{expiration_date}", exp.strftime("%b %d, %Y"))
+    # Build public transcript page URL from API URL and username
+    share_id = TRANSCRIPT_URL.rstrip("/").rsplit("/", 1)[-1]
+    transcript_page_url = (
+        f"https://learn.microsoft.com/en-us/users/"
+        f"{transcript_username}/transcript/{share_id}"
+    )
+    body = body.replace("{transcript_url}", transcript_page_url)
     return body
 
 
-def create_issue(cert, milestone_title):
+def create_issue(cert, milestone_title, transcript_username):
     """Create a GitHub issue for a certification renewal."""
     title = build_issue_title(cert)
-    body = render_issue_body(cert)
+    body = render_issue_body(cert, transcript_username)
 
     # Write body to temp file to avoid shell escaping issues
     with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False, encoding="utf-8") as f:
@@ -233,6 +237,13 @@ def close_completed_milestones(milestones_cache):
 
 
 def main():
+    if not TRANSCRIPT_URL:
+        print("Error: TRANSCRIPT_URL environment variable is required.", file=sys.stderr)
+        sys.exit(1)
+    if not REPO:
+        print("Error: GITHUB_REPOSITORY environment variable is required.", file=sys.stderr)
+        sys.exit(1)
+
     print("Fetching transcript...")
     try:
         transcript = fetch_transcript()
@@ -241,6 +252,7 @@ def main():
         sys.exit(1)
 
     certs = get_expiring_certs(transcript)
+    transcript_username = transcript.get("userName", "")
     print(f"Found {len(certs)} certifications with expiration dates")
 
     if not certs:
@@ -267,7 +279,7 @@ def main():
         print(f"  Processing: {title}")
 
         milestone_title = ensure_milestone(milestone_name, milestones_cache)
-        create_issue(cert, milestone_title)
+        create_issue(cert, milestone_title, transcript_username)
 
     # Auto-close stale issues (renewed certs)
     print("\nChecking for renewed certifications...")
