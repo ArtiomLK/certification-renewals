@@ -29,9 +29,9 @@ A GitHub Actions workflow runs daily (midnight UTC) to:
 
 ### Repository Variables
 
-| Variable         | Description                        | Required |
-| ---------------- | ---------------------------------- | -------- |
-| `TRANSCRIPT_URL` | Microsoft Learn transcript API URL | **Yes**  |
+| Variable         | Description                        | Required             |
+| ---------------- | ---------------------------------- | -------------------- |
+| `TRANSCRIPT_URL` | Microsoft Learn transcript API URL | **Yes**              |
 | `PYTHON_VERSION` | Python version for the workflow    | No (default: `3.12`) |
 
 ### Local Development
@@ -39,6 +39,12 @@ A GitHub Actions workflow runs daily (midnight UTC) to:
 ```bash
 pip install -r scripts/requirements.txt
 python scripts/check_renewals.py
+
+# To clean up all issues (use with caution):
+gh issue list --repo ArtiomLK/certification-renewals --state all --limit 10 --json number -q ".[].number" | xargs -I {} gh issue delete {} --repo ArtiomLK/certification-renewals --yes
+
+# To clean up all milestones (use with caution):
+gh api /repos/ArtiomLK/certification-renewals/milestones --jq ".[].number" | xargs -I {} gh api /repos/ArtiomLK/certification-renewals/milestones/{} --method DELETE
 ```
 
 ## Templates
