@@ -200,7 +200,7 @@ def close_stale_issues(certs, existing_issues):
             continue
 
         # Parse: "Renew Mon-YYYY: <name>"
-        match = re.match(r"Renew ([A-Za-z]{3}-\d{4}): (.+)", title)
+        match = re.match(r"^Renew\s+([A-Za-z]{3}-\d{4})\s*:\s*(.+)$", title, re.IGNORECASE)
         if not match:
             continue
 
