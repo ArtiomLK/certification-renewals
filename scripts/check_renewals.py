@@ -121,11 +121,11 @@ def ensure_milestone(milestone_name, milestones_cache):
         "-f", "state=open",
         parse_json=True,
     )
-    if result:
-        print(f"  Created milestone: {milestone_name}")
-        milestones_cache.append(result)
-        return result["title"]
-    return None
+    if not result:
+        raise RuntimeError(f"Failed to create milestone {milestone_name!r} using GitHub CLI.")
+    print(f"  Created milestone: {milestone_name}")
+    milestones_cache.append(result)
+    return result["title"]
 
 
 def render_issue_body(cert, transcript_username):
