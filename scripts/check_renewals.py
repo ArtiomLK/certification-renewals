@@ -88,14 +88,24 @@ def get_existing_issues():
 
 def get_milestones():
     """Get all milestones in the repo."""
-    milestones = run_gh(
-        "api", f"/repos/{REPO}/milestones",
-        "--method", "GET",
-        "-f", "state=all",
-        "-f", "per_page=100",
-        parse_json=True,
-    )
-    return milestones or []
+    all_milestones = []
+    page = 1
+    while True:
+        page_milestones = run_gh(
+            "api", f"/repos/{REPO}/milestones",
+            "--method", "GET",
+            "-f", "state=all",
+            "-f", "per_page=100",
+            "-f", f"page={page}",
+            parse_json=True,
+        )
+        if not page_milestones:
+            break
+        all_milestones.extend(page_milestones)
+        if len(page_milestones) < 100:
+            break
+        page += 1
+    return all_milestones
 
 
 def ensure_milestone(milestone_name, milestones_cache):
